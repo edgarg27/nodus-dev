@@ -71,7 +71,8 @@ COPY --from=build --chown=nextjs:nextjs /app/public ./public
 USER nextjs
 EXPOSE 3000
 
-# /api/health no toca la base: solo confirma que la app responde.
+# /api/health confirma que la app y la base responden, y cierra el proceso si la base lleva varios
+# minutos sin contestar (src/server/salud/vigilante.ts).
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 
